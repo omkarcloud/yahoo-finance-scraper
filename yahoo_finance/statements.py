@@ -1,0 +1,452 @@
+"""The line items of the three financial statements: the name and the id the
+site asks each one by.
+
+Read on 2026-12-05 from the three scripts the statement pages load
+(lazy-v2-incomeStatement_N, lazy-v2-balanceSheet_N, lazy-v2-cashFlow_N):
+every line of their line-item trees that carries a `dataId`, in the order
+the page shows them. The statements call takes an id with its period
+behind it (EQT07_12M a fiscal year, EQT07_3M a quarter, EQT07_TTM the
+trailing twelve months) and answers the ones a company reports.
+"""
+
+INCOME = tuple(tuple(pair.split(":")) for pair in """
+    TotalRevenue:EQT07 BusinessRevenue:EQX1P ExciseTaxes:EQSYD SalesReturnAndAllowancesDiscounts:EQ8S4
+    OtherRevenue:EQ0K3 CostOfRevenue:EQ8Y4 CostOfGoodsAndServices:EQIOM ChangesInInventories:EQS5L
+    MineralPropertyLeaseExpensesCostOfRevenue:EQP20 RentAndLandingFeesCostOfRevenue:EQ9HL
+    TaxesCostOfRevenue:EQLAC PurchasedFuelPowerAndGas:EQKUU OperationMaintenanceAndRepairs:EQN8N
+    RoyaltiesCost:EQC6X PropertyExpensesAndHotelOperatingCost:EQVJT StaffCostCostOfRevenue:EQ1PA
+    DepreciationAndAmortizationCostOfRevenue:EQDCK OtherCostOfRevenue:EQX6W GrossProfit:EQ46Q
+    SellingGeneralAndAdministrativeExpenses:EQYWG StaffCosts:EQ0YG WagesAndSalaries:EQUIX
+    SocialSecurityCosts:EQS0W PensionAndOtherEmployeeBenefitsCosts:EQKHR StockBasedCompensation:EQ2QB
+    DirectorsRemuneration:EQ2YM OtherStaffCosts:EQDGS GeneralAndAdministrativeExpenses:EQSI9
+    AdvisoryManagementFees:EQP83 LegalAccountingAuditingAndConsultingFees:EQX2Y LegalFees:EQ29O
+    AuditorFees:EQ68O NonAuditFeesPaidToAuditor:EQPXO OtherProfessionalAccountingAndConsultingFees:EQ96T
+    TelecommunicationExpense:EQ2CK InsuranceAndClaims:EQEC0 RentExpense:EQCRC OperatingLeaseExpense:EQ06J
+    EquipmentHire:EQUKL PropertyRent:EQ20Z OtherRent:EQNFZ SellingAndMarketingExpenses:EQ56S
+    OperationAndMaintenanceExpenses:EQ4O1 ExplorationExpenses:EQ3WW ResearchAndDevelopmentExpenses:EQWH1
+    DepreciationAmortizationAndDepletion:EQK97 DepreciationAndAmortization:EQTFV Depreciation:EQQR7
+    Amortization:EQFUT Depletion:EQ2FU AccretionOfAssetRetirementObligation:EQ7E3
+    TaxesOtherThanIncomeTaxes:EQGBH ProvisionExpenseWriteBack:EQ0YW ProvisionForDoubtfulAccounts:EQG1P
+    OtherProvisionExpenseWriteBack:EQGJ9 OtherIncomeExpenseOperating:EQJNM
+    IncomeFromGrantsReceivedOperating:EQ0L4 OtherIncomeOperating:EQGKG OtherExpensesOperating:EQNOI
+    OperatingIncomeExpenses:EQNIG TotalOperatingProfitLoss:EQIEA TotalNetFinanceIncomeExpense:EQLTG
+    NetInterestIncomeExpense:EQSX8 InterestExpenseNetOfCapitalizedInterest:EQC28 GrossInterest:EQX7P
+    ShortTermInterestExpense:EQAMA LongTermInterestExpense:EQWKQ FinanceLeaseInterestExpense:EQ1RA
+    InterestCapitalized:EQJ9V InterestIncome:EQTCY OtherFinanceIncomeExpenses:EQZY8 OtherFinanceIncome:EQ11N
+    OtherFinanceExpenses:EQZN2 AmortizationAndAccretionOfSecurities:EQSO4 NetInvestmentIncome:EQYSV
+    DividendAndInvestmentIncome:EQF0Z GainLossOnInvestmentsAndOtherFinancialInstruments:EQ914
+    FairValueOrUnrealizedGainLossOnFinancialAssets:EQLZF
+    IncomeFromAssociatesJointVenturesAndOtherParticipatingInterests:EQZU4
+    ShareOfProfitAndInterestFromAssociates:EQ7CB ShareOfProfitAndInterestFromJointVentures:EQ4ZU
+    IncomeFromOtherParticipatingInterests:EQIU2 GainLossOnInvestmentProperties:EQAWB
+    FairValueGainLossOnInvestmentProperties:EQF1V GainLossOnDisposalOfInvestmentProperties:EQM1F
+    GainLossOnForeignExchange:EQLYB RealizedGainLossOnForeignExchange:EQK9U
+    UnrealizedGainLossOnForeignExchange:EQIDY GainLossOnDerivatives:EQYL2 RealizedGainLossOnDerivatives:EQIXG
+    UnrealizedGainLossOnDerivatives:EQSK1 OtherInvestmentIncome:EQUB0 RentalIncome:EQYNT
+    IrregularIncomeExpenses:EQO2Y DisposalOfBusinesses:EQ514 DiscontinuedOperationsPreTax:EQ9D6
+    AssetDisposals:EQXJD GainLossOnSaleOfFixedAssets:EQ1FH GainLossOnSaleOfCurrentAssets:EQ1YU
+    GainLossOnSaleOfNonCurrentAssets:EQ07M ImpairmentWriteOffWriteDownOfCapitalAssets:EQXOT
+    ImpairmentOfFixedAssetInvestments:EQPHC ImpairmentOfFixedAssets:EQZSV ImpairmentOfIntangibleAssets:EQJYA
+    GoodwillImpairmentWriteOff:EQYND ImpairmentWriteOffWriteDownOfOtherAssets:EQB3L WriteOff:EQWT5
+    WriteOffFixedAssets:EQB3B WriteOffIntangibleAssets:EQZPU WriteOffBadDebts:EQRN9 WriteDown:EQIEJ
+    WriteDownFixedAssets:EQGZN WriteDownIntangibleAssets:EQA2R GainLossOnExtinguishmentOfDebt:EQN23
+    DebtRestructuring:EQOCM LitigationIncomeExpense:EQUVN LitigationIncome:EQEGH LitigationExpense:EQ6PQ
+    MergerAndAcquisitionIncomeExpense:EQDCB RestructuringAndReorganizationIncomeExpense:EQDUY
+    OtherIrregularIncomeExpenses:EQ298 BidDefenceCosts:EQALP AssociateExceptionalItems:EQT20
+    JointVentureExceptionalItems:EQI66 AbnormalPensions:EQQVL OtherIrregularIncome:EQ8LN
+    OtherIrregularExpenses:EQNE5 OtherIncomeExpenseNonOperating:EQ25Z OtherIncomeNonOperating:EQJHO
+    OtherExpensesNonOperating:EQ1C4 NonOperatingIncomeExpensesTotal:EQAW7
+    PreferredDividendPreTaxDistribution:EQVT6 PretaxIncome:EQHE5 ProvisionForIncomeTax:EQYDI CurrentTax:EQYG4
+    DeferredTax:EQY5L DomesticTax:EQRQN ForeignTax:EQ02Z OtherTax:EQUIK DoubleTaxRelief:EQCT3
+    TaxOnForeignExchangeAdjustments:EQSAV AssociateTax:EQGRP EarningsFromEquityInterestPostTax:EQBTD
+    NetIncomeFromContinuingOperations:EQVHZ DiscontinuedOperations:EQCB1 ShareOfDiscontinuedOperations:EQMD2
+    DisposalOfDiscontinuedOperations:EQKQ8 ExtraordinaryItems:EQYBK OtherNetOfTaxesAdjustments:EQMDW
+    NetIncomeAfterExtraordinaryItemsAndDiscontinuedOperations:EQGH5 NonControllingMinorityInterests:EQL8B
+    NetIncomeAfterNonControllingMinorityInterests:EQ7WE PreferredOtherStockDistribution:EQE1V
+    PreferredStockDividends:EQXW1 ConvertiblePreferredStockDividends:EQRKD OtherDistributions:EQ2EF
+    OtherAdjustmentsToNetIncomeAvailableToCommonStockholders:EQ4LG NetIncomeAvailableToCommonStockholders:EQUVT
+    DilutionToEarnings:EQVF1 DilutedNetIncomeAvailableToCommonStockholders:EQEO0
+    NetIncomeAllocatedToLimitedPartner:EQZHG NetIncomeAttributableToTheCompanyLimitedPartnership:EQ6GI
+    NetIncomeIncludingNonControllingInterestsLimitedPartnership:EQUD4
+    NonControllingInterestsLimitedPartnership:EQ25L PreferredInterestLimitedPartnership:EQQRL
+    OtherAdjustmentsToNetIncomeAttributableToTheCompany:EQHG2 NetIncomeAllocatedToGeneralPartner:EQK11
+    OtherPartnerEquityLimitedPartnership:EQ527 NetIncomeAllocatedToSubordinateUnitholders:EQTSR
+    NetIncomeAllocatedToCommonUnitholders:EQKM1 TotalGrossDividends:EQ2SS CommonSharesGrossDividends:EQAGM
+    SpecialGrossDividends:EQWKO PreferredGrossDividends:EQTCJ UnadjustedRevenue:EQYSH
+    CommonDividendPerShare:EQNN0 SpecialDividendPerShare:EQ0B5 PreferredDividendPerShare:EQUT8 BasicEPS:EQBQ4
+    BasicEPSFromContinuingOperations:EQOD7 BasicEPSFromDiscontinuedOperations:EQUTI DilutedEPS:EQ4P8
+    DilutedEPSFromContinuingOperations:EQ72T DilutedEPSFromDiscontinuedOperations:EQFOD
+    BasicWeightedAverageSharesOutstanding:EQEZO DilutedWeightedAverageSharesOutstanding:EQAFC
+    ReportedNormalizedBasicEPS:EQKCR ReportedNormalizedDilutedEPS:EQRDC
+    ComprehensiveIncomeAttributableToCompany:EQHNA ComprehensiveIncomeIncludingNonControllingInterests:EQQIJ
+    TotalNetIncomeAfterExtraordinaryItemsAndDiscontinuedOperationsComprehensiveIncome:EQRV2
+    NetIncomeAfterNonControllingMinorityInterestsComprehensiveIncome:EQR5E
+    OtherComprehensiveIncomeNetOfTax:EQQQB ComprehensiveIncomeCumulativeForeignExchangeTranslationNetOfTax:EQXLJ
+    ComprehensiveIncomeInvestmentsGainLossNetOfTax:EQX2D
+    ComprehensiveIncomeAssetRevaluationGainLossNetOfTax:EQF2Q
+    ComprehensiveIncomeGainLossFromCashFlowHedgesNetOfTax:EQUX3
+    ComprehensiveIncomePensionAndOtherPostRetirementBenefitPlansNetOfTax:EQOK2
+    ComprehensiveIncomeOtherNetOfTax:EQAP8 OtherComprehensiveIncomeBeforeTax:EQHGZ
+    ComprehensiveIncomeCumulativeForeignExchangeTranslationBeforeTax:EQPV5
+    ComprehensiveIncomeAssetRevaluationGainLossBeforeTax:EQMUW
+    ComprehensiveIncomeGainLossFromCashFlowHedgesBeforeTax:EQ0P8
+    ComprehensiveIncomePensionAndOtherPostRetirementBenefitPlansBeforeTax:EQPG7
+    ComprehensiveIncomeOtherBeforeTax:EQ6MY IncomeTaxEffectOfOtherComprehensiveIncomeItems:EQTGS
+    ComprehensiveIncomeAttributableToNonControllingInterests:EQWJJ TotalRevenueAsReportedSupplemental:EQ2CG
+    OperatingExpenseAsReportedSupplemental:EQKB9 TotalOperatingProfitLossAsReportedSupplemental:EQ9HN
+    ReportedNormalizedIncome:EQ2JK ReportedEffectiveTaxRate:EQOBD ReportedTaxEffectOfIrregularItems:EQGNU
+    ReportedTaxEffectOfExceptionalItemsForNormalizedEarningsCalculation:EQ5M9
+    ReportedTaxEffectOfAssociateExceptionalItemsForNormalizedEarningsCalculation:EQSRF
+    ReportedTaxEffectOfDeferredTaxAssetAndLiabilityForNormalizedEarningsCalculation:EQ0JD
+    ReportedTaxEffectOfMinorityExceptionalItemsForNormalizedEarningsCalculation:EQYH9
+    ReportedNormalizedOperatingProfit:EQMYI ReportedNormalizedEBIT:EQ982 ReportedNormalizedEBITDA:EQSTJ
+    CostOfRevenueSupplemental:EQ8K7 SellingGeneralAndAdministrativeExpensesSupplemental:EQR38
+    GeneralAndAdministrativeExpensesSupplemental:EQVIP SellingAndMarketingExpensesSupplemental:EQL5B
+    RentalIncomeSupplemental:EQ9FU RentExpenseSupplemental:EQKU0 OperatingLeaseExpenseSupplemental:EQ2UO
+    EquipmentHireSupplemental:EQC3F PropertyRentSupplemental:EQEM4 OtherRentSupplemental:EQE1Y
+    ExplorationExpensesSupplemental:EQF7X ResearchAndDevelopmentExpensesSupplemental:EQ0NG
+    DepreciationAmortizationAndDepletionSupplemental:EQRYP DepreciationAndAmortizationSupplemental:EQVPV
+    DepreciationSupplemental:EQF4S AmortizationSupplemental:EQ6JQ DepletionSupplemental:EQ5MZ
+    ProvisionsSupplemental:EQZFR ProvisionForDoubtfulAccountsSupplemental:EQ2E9
+    OtherProvisionsSupplemental:EQOAC OtherIncomeSupplemental:EQ35E OtherExpensesSupplemental:EQB56
+    NetInterestIncomeExpenseSupplemental:EQL1Y InterestExpenseNetOfCapitalizedInterestSupplemental:EQHEY
+    GrossInterestSupplemental:EQKBJ InterestCapitalizedSupplemental:EQMRD InterestIncomeSupplemental:EQVIJ
+    NetInvestmentIncomeSupplemental:EQXM1 DividendAndInvestmentIncomeSupplemental:EQ1US
+    GainLossOnInvestmentsFinancialInstrumentsDerivativesSupplemental:EQUXE
+    GainLossOnInvestmentsAndOtherFinancialInstrumentsSupplemental:EQONY GainLossOnDerivativesSupplemental:EQ6GC
+    FairValueOrUnrealizedGainLossOnFinancialAssetsSupplemental:EQPXK
+    IncomeFromAssociatesJointVenturesAndOtherParticipatingInterestsSupplemental:EQGN1
+    ShareOfProfitAndInterestFromAssociatesSupplemental:EQ974
+    ShareOfProfitAndInterestFromJointVentureSupplemental:EQJJK
+    IncomeFromOtherParticipatingInterestsSupplemental:EQPMH GainLossOnInvestmentPropertiesSupplemental:EQNB4
+    FairValueGainLossOnInvestmentPropertiesSupplemental:EQ4QT
+    GainLossOnDisposalOfInvestmentPropertiesSupplemental:EQO78 GainLossOnForeignExchangeSupplemental:EQ33T
+    OtherInvestmentIncomeSupplemental:EQC5H DisposalOfBusinessesSupplemental:EQ0HS
+    DiscontinuedOperationsSupplemental:EQ40E AssetDisposalsSupplemental:EQP67
+    GainLossOnSaleOfFixedAssetsSupplemental:EQ5S5 GainLossOnSaleOfCurrentAssetsSupplemental:EQSDB
+    GainLossOnSaleOfNonCurrentAssetsSupplemental:EQH5I
+    ImpairmentWriteOffWriteDownOfCapitalAssetsSupplemental:EQ3YT
+    ImpairmentOfFixedAssetInvestmentsSupplemental:EQIRL ImpairmentOfFixedAssetsSupplemental:EQXXE
+    ImpairmentOfIntangibleAssetsSupplemental:EQHBB GoodwillImpairmentWriteOffSupplemental:EQQCJ
+    ImpairmentWriteOffWriteDownOfOtherAssetsSupplemental:EQ5C8 WriteOffSupplemental:EQ8RE
+    WriteOffFixedAssetsSupplemental:EQY3P WriteOffIntangibleAssetsSupplemental:EQRKJ
+    WriteOffBadDebtsSupplemental:EQ7FY WriteDownSupplemental:EQNVC WriteDownFixedAssetsSupplemental:EQ9UW
+    WriteDownIntangibleAssetsSupplemental:EQCSN GainLossOnExtinguishmentOfDebtSupplemental:EQ5F1
+    DebtRestructuringSupplemental:EQQTB LitigationIncomeExpenseSupplemental:EQ4BU
+    LitigationIncomeSupplemental:EQCF8 LitigationExpenseSupplemental:EQWRB
+    MergerAndAcquisitionIncomeExpenseSupplemental:EQMRQ RestructuringAndReorganizationExpenseSupplemental:EQSFK
+    OtherIrregularIncomeExpensesSupplemental:EQSKT BidDefenceCostsSupplemental:EQR6T
+    AssociateExceptionalItemsSupplemental:EQ8JQ JointVentureExceptionalItemsSupplemental:EQ1BR
+    AbnormalPensionsSupplemental:EQN2G OtherIrregularIncomeSupplemental:EQU6U
+    OtherIrregularExpensesSupplemental:EQS8M SocialSecurityCostsSupplemental:EQSOH
+    PensionAndOtherEmployeeBenefitsCostsSupplemental:EQD3V StockBasedCompensationSupplemental:EQMBU
+    DirectorsRemunerationSupplemental:EQV6Q ManagementResponsibleEntityFeesSupplemental:EQ6B6
+    LegalFeesSupplemental:EQ9XO AuditorFeesSupplemental:EQ2P9
+    AuditFeePaidByConsolidatedEntityToMainAuditorIncludingRelatedFirmsSupplemental:EQZN5
+    AuditFeePaidByConsolidatedEntityToAuditorsOtherThanTheMainAuditorSupplemental:EQLMJ
+    AuditFeePaidByParentCompanyToMainAuditorIncludingRelatedFirmsSupplemental:EQE7N
+    NonAuditFeesPaidToAuditorSupplemental:EQNTN
+    AuditFeeForNonAuditPaidByConsolidatedEntityToMainAuditorIncludingRelatedFirmsSupplemental:EQ392
+    AuditFeeForNonAuditPaidByConsolidatedEntityToAuditorsOtherThanTheMainAuditorSupplemental:EQBWR
+    AuditFeeForNonAuditPaidByPaidByParentCompanyToMainAuditorIncludingRelatedFirmsSupplemental:EQKRA
+    OtherProfessionalAccountingAndConsultingFeesSupplemental:EQJJB RecoveriesFromTenants:EQH87
+    FeesChargedByAdvisorManager:EQ06E PropertyAssetManagementFeesCharged:EQPCR ExpendituresProcessed:EQLLM
+    OtherFeesExpensesCharged:EQ53B FeesReceivedForAdvisoryManagementServices:EQVY6
+    PropertyAssetManagementFeesReceived:EQJOU ExpendituresReimbursed:EQRI4 OtherFeesExpensesReceived:EQFOW
+    LeaseRevenueFromJointVentures:EQKL6 EBIT:EQQWX EBITDA:EQHEI NormalizedEBITDA:EQR8M NormalizedIncome:EQHQA
+    TotalUnusualItems:EQAKX TotalUnusualItemsExcludingGoodwill:EQ5FP TaxEffectOfUnusualItems:EQNHK
+    TaxRateCalculated:EQ4ZG
+""".split())
+
+BALANCE_SHEET = tuple(tuple(pair.split(":")) for pair in """
+    TotalAssets:EQYZU TotalCurrentAssets:EQGNO CashCashEquivalentsAndShortTermInvestments:EQCAM
+    CashAndCashEquivalents:EQWXW Cash:EQ4S1 CashEquivalents:EQDXT ShortTermInvestments:EQ568
+    TradingListedInvestmentsCurrent:EQQXP AvailableForSaleSecuritiesCurrent:EQPO8
+    HeldToMaturitySecuritiesCurrent:EQ9O8 OtherShortTermInvestments:EQF5D CashRestrictedOrPledgedCurrent:EQCLG
+    DerivativeInvestmentAndHedgingAssetsCurrent:EQFEV Inventories:EQF4K RawMaterialsConsumablesAndSupplies:EQOYZ
+    WorkInProcess:EQJ6F FinishedGoodsAndMerchandise:EQS5O LongTermContracts:EQT1P
+    RealEstateAndInvestmentProperties:EQ0K9 OtherInventories:EQIQ2 InventoryAllowanceAdjustments:EQIUK
+    TradeAndOtherReceivablesCurrent:EQM4V TradeAccountsReceivableCurrent:EQHUP
+    GrossTradeAccountsReceivableCurrent:EQ1TK AllowanceAdjustmentsForTradeAccountsReceivableCurrent:EQ6PE
+    LoansReceivableCurrent:EQO85 NotesReceivableCurrent:EQKZ7 GrossNotesReceivableCurrent:EQCUM
+    AllowanceAdjustmentsForNotesReceivableCurrent:EQ5VQ FinanceLeaseReceivableCurrent:EQQ6L
+    DividendsReceivableCurrent:EQ6YH TaxesReceivableCurrent:EQK2X AmountDueFromRelatedPartiesCurrent:EQECU
+    AccruedIncomeUnbilledRevenueCostInExcessOfBillingsCurrent:EQNG1 AccruedInterestReceivableCurrent:EQJH9
+    OtherReceivablesCurrent:EQ6E9 GeneralAllowanceForReceivablesAndWriteOffsCurrent:EQ1N0
+    PrepaymentsAndDepositsCurrent:EQK1H DeferredTaxAssetsCurrent:EQSCM DeferredCostsAssetsCurrent:EQ35Z
+    RegulatoryAssetsCurrent:EQDHW AssetsHeldForSaleDiscontinuedOperationsCurrent:EQ9Y5 OtherCurrentAssets:EQEE9
+    TotalNonCurrentAssets:EQLPU NetPropertyPlantAndEquipment:EQ4VM GrossPropertyPlantAndEquipment:EQEJG
+    Properties:EQXV6 LandAndImprovements:EQ10M BuildingsAndImprovements:EQHJS LeaseholdAndImprovements:EQS7U
+    OtherPropertiesAndImprovements:EQGZ0 MachineryFurnitureAndEquipment:EQVEI PlantAndMachinery:EQRNT
+    FurnitureFixturesAndOfficeEquipment:EQ8LK FlightFleetVehicleAndRelatedEquipment:EQWJC OtherEquipment:EQMIT
+    UtilityPlant:EQDV4 WaterUtilityPlant:EQ8GF ElectricUtilityPlant:EQZVE NaturalGasUtilityPlant:EQI3P
+    CommonUtilityPlant:EQINZ ConstructionInProgressAndAdvancePayments:EQ5CM
+    LeasedPropertyPlantAndEquipment:EQ1XV OtherPropertyPlantAndEquipment:EQ8Z5
+    AccumulatedDepreciationAndImpairment:EQUGP AccumulatedDepreciation:EQOCG
+    AccumulatedDepreciationOfProperties:EQL7W AccumulatedDepreciationOfLandAndImprovements:EQING
+    AccumulatedDepreciationOfBuildings:EQ9AL AccumulatedDepreciationOfLeaseholdAndImprovements:EQFQY
+    AccumulatedDepreciationOfOtherPropertiesAndImprovements:EQIQN
+    AccumulatedDepreciationOfMachineryFurnitureAndEquipment:EQ1HQ
+    AccumulatedDepreciationOfPlantAndMachinery:EQO7D
+    AccumulatedDepreciationOfFurnitureFixturesAndOfficeEquipment:EQ8AD
+    AccumulatedDepreciationOfFlightFleetVehicleAndRelatedEquipments:EQN14
+    AccumulatedDepreciationOfOtherEquipment:EQW2Q AccumulatedDepreciationOfUtilityPlant:EQVTO
+    AccumulatedDepreciationOfWaterUtilityPlant:EQ9BY AccumulatedDepreciationOfElectricUtilityPlant:EQMHF
+    AccumulatedDepreciationOfNaturalGasOilFuelAndOtherUtilityPlant:EQ53T
+    AccumulatedDepreciationOfCommonUtilityPlant:EQ343
+    AccumulatedDepreciationOfLeasedPropertyPlantAndEquipment:EQGUX
+    AccumulatedDepreciationOfConstructionInProgress:EQDCJ
+    AccumulatedDepreciationOfOtherPropertyPlantAndEquipment:EQABL
+    AccumulatedImpairmentOfPropertyPlantAndEquipment:EQDON NetMineralPropertyInterestsAndExplorationAssets:EQPE4
+    GrossMineralPropertyInterestsAndExplorationAssets:EQK5T
+    AccumulatedAmortizationOfMineralPropertyInterestsAndExplorationAssets:EQLSF
+    InvestmentPropertiesAndPropertiesHeldForDevelopment:EQ3BP
+    GrossInvestmentPropertiesAndPropertiesHeldForDevelopment:EQVN6
+    AccumulatedDepreciationOfInvestmentPropertiesAndPropertiesHeldForDevelopment:EQRH0 NetIntangibleAssets:EQMUN
+    GrossGoodwillAndOtherIntangibleAssets:EQG6I Goodwill:EQBSX IntangiblesOtherThanGoodwill:EQEW7
+    TrademarksAndPatents:EQBKG SoftwareAndTechnology:EQENJ LicensesAndRights:EQKUW MortgageServiceRights:EQWWF
+    ResearchAndDevelopment:EQRTX CustomerRelationships:EQ8CP OtherIntangibleAssets:EQ01L
+    AccumulatedAmortizationAndImpairment:EQOAJ AccumulatedAmortizationOfIntangibleAssets:EQSAJ
+    AccumulatedAmortizationOfGoodwill:EQCVA AccumulatedAmortizationOfIntangiblesOtherThanGoodwill:EQNM4
+    AccumulatedAmortizationOfTrademarksAndPatents:EQTIR AccumulatedAmortizationOfSoftwareAndTechnology:EQMBT
+    AccumulatedAmortizationOfLicencesAndRights:EQXC7 AccumulatedAmortizationOnMortgageServiceRights:EQUXR
+    AccumulatedAmortizationOfResearchAndDevelopment:EQ7JW AccumulatedAmortizationOfCustomerRelationships:EQ76Q
+    AccumulatedAmortizationOfOtherIntangibleAssets:EQQLM AccumulatedImpairmentOfIntangibleAssets:EQII3
+    AccumulatedImpairmentOfGoodwill:EQK7E AccumulatedImpairmentOfOtherIntangibleAssets:EQIPO
+    AccumulatedImpairmentOnMortgageServiceRights:EQUKX BiologicalAssets:EQVQL GrossBiologicalAssets:EQHZ0
+    AccumulatedDepreciationAndAmortizationOfBiologicalAssets:EQRF9 TotalLongTermInvestments:EQB10
+    LongTermEquityInvestments:EQXEK InvestmentsInSubsidiaries:EQSP3 InvestmentsInAssociates:EQ01U
+    InvestmentsInJointVentures:EQAMY InvestmentsInOtherVenturesUnderEquityMethod:EQVRT
+    InvestmentInFinancialAssetsNonCurrent:EQH7T TradingSecuritiesAssetsNonCurrent:EQZ8K
+    DebtSecuritiesNonCurrent:EQ3N3 EquitySecuritiesSharesNonCurrent:EQBXN
+    FinancialAssetsDesignatedAsFairValueThroughProfitOrLossNonCurrent:EQX68
+    FinancialInvestmentSecuritiesAvailableForSaleAndHeldToMaturityNonCurrent:EQHAK
+    AvailableForSaleSecuritiesNonCurrent:EQJCP HeldToMaturitySecuritiesNonCurrent:EQUP1
+    OtherFinancialAssetsNonCurrent:EQXJR OtherInvestmentsNonCurrent:EQ4BA
+    DerivativeInvestmentAndHedgingAssetsNonCurrent:EQN21 TradeAndOtherReceivablesNonCurrent:EQ2BX
+    TradeAccountsReceivableNonCurrent:EQ4S5 LoansReceivableNonCurrent:EQO8I NotesReceivableNonCurrent:EQL5M
+    FinanceLeaseReceivableNonCurrent:EQ9SC TaxesReceivableNonCurrent:EQHZL
+    AmountDueFromRelatedPartiesNonCurrent:EQEW4
+    AccruedIncomeUnbilledRevenueCostInExcessOfBillingsNonCurrent:EQH7A OtherReceivablesNonCurrent:EQWI5
+    GeneralAllowanceForReceivablesAndWriteOffsNonCurrent:EQFYD PrepaymentsAndDepositsNonCurrent:EQVSY
+    PrepaymentsNonCurrent:EQPXY DepositsPaidForBusinessAndFixedAssetsNonCurrent:EQ8TN
+    InventoriesNonCurrent:EQQ4M CashRestrictedOrPledgedNonCurrent:EQNJU DeferredTaxAssetsNonCurrent:EQ32V
+    DeferredCostsAssetsNonCurrent:EQ5JW RegulatoryAssetsNonCurrent:EQE7A
+    PensionAndOtherEmployeeBenefitsNonCurrent:EQ18J AssetsHeldForSaleDiscontinuedOperationsNonCurrent:EQ684
+    OtherNonCurrentAssets:EQULO TotalLiabilities:EQRG7 TotalCurrentLiabilities:EQVQ9
+    PayablesAndAccruedExpensesCurrent:EQD9A TradeAndOtherPayablesCurrent:EQF9J TradeAccountsPayableCurrent:EQNFD
+    TradeNotesPayableCurrent:EQ5Q1 DividendsPayableCurrent:EQ0EL InterestPayableCurrent:EQWWY
+    AmountDueToRelatedPartiesShareholdersCurrent:EQ3VR TaxesPayableCurrent:EQID1 IncomeTaxPayableCurrent:EQZA8
+    OtherTaxPayableCurrent:EQYO1 OtherPayableCurrent:EQOME AccruedExpensesCurrent:EQXOD
+    FinancialLiabilitiesCurrent:EQOKF CurrentDebtAndCapitalLeaseObligation:EQKHU CurrentDebt:EQJGY
+    BankOverdraftCurrentDebt:EQZDT BankCreditFacilitiesCurrentDebt:EQKL2 CommercialPaper:EQ4UT
+    NotesPayableCurrentDebt:EQ6AA NonInterestBearingBorrowingsCurrentDebt:EQDMQ
+    BorrowingsFromAssociatesAndRelatedPartiesCurrentDebt:EQWQF OtherLoansCurrentDebt:EQU55
+    CurrentPortionOfLongTermDebtAndCapitalLease:EQHFD CurrentPortionOfLongTermDebt:EQMXH
+    ConvertibleLoansDebenturesCurrentPortionOfLongTermDebt:EQ0HR
+    BankInstitutionalLoansCurrentPortionOfLongTermDebt:EQW3N
+    NonInterestBearingBorrowingsCurrentPortionOfLongTermDebt:EQ1ES
+    BorrowingsFromAssociatesAndRelatedPartiesCurrentPortionOfLongTermDebt:EQ44F
+    OtherCurrentPortionOfLongTermDebt:EQAQ2 CapitalLeaseObligationsCurrent:EQWRT
+    DerivativeAndHedgingLiabilitiesCurrent:EQCBF OtherFinancialLiabilitiesCurrent:EQUWR ProvisionsCurrent:EQ1NX
+    ProvisionForEmployeeEntitlementsCurrent:EQIQX PensionAndOtherPostRetirementBenefitPlansCurrent:EQCS9
+    OtherEmployeeRelatedLiabilitiesCurrent:EQ8OL ProvisionForMineMaintenanceCurrent:EQTIQ
+    ProvisionForAssetRetirementObligationSiteRestorationAndRehabilitationCurrent:EQM32
+    OtherProvisionsCurrent:EQHEG TaxLiabilitiesCurrent:EQC7G DeferredTaxLiabilitiesCurrent:EQQNX
+    ProvisionForTaxLiabilitiesCurrent:EQZQ3 DeferredLiabilitiesCurrent:EQL3T
+    DeferredIncomeCustomerAdvancesBillingsInExcessOfCostCurrent:EQY7Q OtherDeferredLiabilitiesCurrent:EQQWR
+    RegulatoryLiabilitiesCurrent:EQ30Q DiscontinuedOperationsLiabilitiesCurrent:EQA30
+    OtherCurrentLiabilities:EQYEW TotalNonCurrentLiabilities:EQ7SO FinancialLiabilitiesNonCurrent:EQ5T3
+    LongTermDebtAndCapitalLeaseObligation:EQJFA LongTermDebt:EQW4W NotesPayablesNonCurrent:EQCSK
+    ConvertibleDebenturesLoansNonCurrent:EQBDB BankInstitutionalLoansNonCurrent:EQV53
+    BankCreditFacilitiesNonCurrent:EQ7XF NonInterestBearingBorrowingsNonCurrent:EQ56L
+    BorrowingsFromAssociatesAndRelatedPartiesNonCurrent:EQ2HU OtherLoansNonCurrent:EQ2DS
+    CapitalLeaseObligationsNonCurrent:EQJFL DerivativeAndHedgingLiabilitiesNonCurrent:EQZ8V
+    OtherFinancialLiabilitiesNonCurrent:EQU7S ProvisionsNonCurrent:EQ7FJ
+    ProvisionForEmployeeEntitlementsNonCurrent:EQBPW PensionAndOtherPostRetirementBenefitPlansNonCurrent:EQWLA
+    OtherEmployeeRelatedLiabilitiesNonCurrent:EQBFU ProvisionForMineMaintenanceNonCurrent:EQQCU
+    ProvisionForAssetRetirementObligationSiteRestorationAndRehabilitationNonCurrent:EQHPN
+    OtherProvisionsNonCurrent:EQFNK TaxLiabilitiesNonCurrent:EQ57Z DeferredTaxLiabilitiesNonCurrent:EQJVS
+    ProvisionForTaxLiabilitiesNonCurrent:EQ6A9 DeferredLiabilitiesNonCurrent:EQZQ6
+    DeferredIncomeCustomerAdvancesBillingsInExcessOfCostNonCurrent:EQH9G
+    OtherDeferredLiabilitiesNonCurrent:EQ3F8 PayablesAndAccruedExpensesNonCurrent:EQMMO
+    TradeAndOtherPayablesNonCurrent:EQINB TradeAccountsPayableNonCurrent:EQN2P TradeNotesPayableNonCurrent:EQ8YO
+    TaxesPayableNonCurrent:EQ76H AmountDueToRelatedPartiesShareholdersNonCurrent:EQ2DO
+    OtherPayablesNonCurrent:EQPKJ AccruedExpensesNonCurrent:EQ6ZZ RegulatoryLiabilitiesNonCurrent:EQNFA
+    RestrictedCommonStock:EQZYM LiabilitiesHeldForSaleDiscontinuedOperationsNonCurrent:EQAJS
+    OtherNonCurrentLiabilities:EQLMK PreferredSecuritiesOutsideStockEquity:EQOPQ TotalEquity:EQE13
+    EquityAttributableToParentStockholders:EQTCA PaidInCapital:EQZVT CapitalStock:EQHYU CommonStock:EQT8F
+    CommonStockWithParValue:EQ2PU CommonStockWithoutParValue:EQDMF PreferredStock:EQ5U6
+    AdditionalPaidInCapitalSharePremium:EQMRM AdditionalPaidInCapitalSharePremiumForCommonStock:EQCZJ
+    AdditionalPaidInCapitalSharePremiumForPreferredStock:EQ00M CapitalRedemption:EQG4L TreasuryStock:EQ3R0
+    TreasuryStockForCommonStock:EQNMM TreasuryStockForPreferredStock:EQIPK
+    StockOptionsWarrantsDeferredSharesConvertibleDebentures:EQX8Q StockSubscription:EQFIP
+    RetainedEarningsAccumulatedDeficit:EQ20R ReservesAccumulatedComprehensiveIncomeLosses:EQJAT
+    SurplusRevenueReserve:EQ9PN FixedAssetsRevaluationReserve:EQRXG CapitalReserve:EQH68
+    OtherReservesAccumulatedComprehensiveIncome:EQ85K
+    CumulativeForeignExchangeTranslationReservesAccumulatedComprehensiveIncome:EQWJ6
+    AvailableForSaleFinancialInvestmentsReservesAccumulatedComprehensiveIncome:EQLUX
+    GainLossFromCashFlowHedgesReservesAccumulatedComprehensiveIncome:EQWZT
+    PensionAndOtherPostRetirementBenefitPlansReservesAccumulatedComprehensiveIncome:EQ1ZW
+    EquityAttributableToHoldersOfPerpetualCapitalSecurities:EQDXD OtherEquityInterest:EQFOS
+    NonControllingMinorityInterests:EQVX1 TotalPartnershipCapital:EQ6LG LimitedPartnerCapital:EQVXQ
+    CommonUnit:EQO8M PreferredUnit:EQYJA SubordinatedUnit:EQLVB TreasuryUnit:EQN8H GeneralPartnerCapital:EQAOM
+    RetainedEarningsAccumulatedDeficitLimitedPartnership:EQPN1
+    ReservesAccumulatedComprehensiveIncomeLossesLimitedPartnership:EQTDX
+    StockOptionsWarrantsDeferredSharesConvertibleDebenturesLimitedPartnership:EQ9IA OtherPartnersCapital:EQ34L
+    OpeningShareholdersFunds:EQ2WG RetainedProfitLossForThePeriod:EQIB2 PriorYearAdjustment:EQJA8
+    EquityDividends:EQFVJ ExchangeAdjustments:EQVA4 Revaluations:EQK8C OtherGainsAndLosses:EQD7X
+    NewShareCapital:EQRU6 ShareOptionSchemesReleaseExpense:EQVDA PurchaseOfOwnShares:EQF64
+    PurchasedGoodwill:EQBDZ AmortizationOfGoodwill:EQAAE GoodwillTransfer:EQKHK PensionReserve:EQJ72
+    OtherTransfers:EQ9HU ClosingShareholdersFunds:EQRHG RetainedProfitsAtBeginningOfPeriod:EQ3AL
+    NetProfitLossAttributeToMembers:EQ2N8 TransferToFromReservesProvisions:EQT43
+    AdjustmentsDueToChangeInAccountingPolicy:EQYX1 DividendsProvidedForOrPaid:EQLQO
+    RetainedProfitsAtEndOfPeriod:EQJ8T AmountOfLettersOfCreditOutstanding:EQUDO AmountOfGuaranteedDebt:EQRIY
+    LandHeldForDevelopment:EQYG2 ResidentTenantSecurityDeposits:EQGSL NonEquityUnder1Year:EQLSW
+    OtherNonEquity:EQ4ZZ TotalLiabilitiesAsReportedSupplemental:EQA1D TotalEquityAsReportedSupplemental:EQ4RH
+    BasicNetAssetValue:EQA3V BasicNetAssetValuePerShare:EQX0W DilutedNetAssetValue:EQYY8
+    DilutedNetAssetValuePerShare:EQOR9 OrdinarySharesNumber:EQX61 CommonSharesOutstanding:EQIZJ
+    CommonSharesTreasury:EQYA3 PreferredSharesNumber:EQYZ2 PreferredSharesOutstanding:EQKTV
+    PreferredSharesTreasury:EQSLI AdjustedBasicNetAssetValue:EQLKW AdjustedBasicNetAssetValuePerShare:EQAWW
+    AdjustedDilutedNetAssetValue:EQDFU AdjustedDilutedNetAssetValuePerShare:EQBAB
+    EPRANetReinstatementValue:EQYKY EPRANetReinstatementValuePerShare:EQ6CG EPRANetTangibleAssets:EQH47
+    EPRANetTangibleAssetsPerShare:EQO4O EPRANetDisposalValue:EQX1U EPRANetDisposalValuePerShare:EQD44
+    DebtMaturityScheduleTotal:EQMWL DebtDueInYear1:EQGV8 DebtDueInYear2:EQ5MV DebtDueInYear3:EQOUC
+    DebtDueInYear4:EQDDR DebtDueInYear5:EQHP2 DebtDueBeyond:EQH7L DebtInterestsChargesAndOtherAdjustments:EQ91M
+    CapitalLeaseObligationMaturityScheduleTotal:EQINT CapitalLeaseDueInYear1:EQDE6 CapitalLeaseDueInYear2:EQTM4
+    CapitalLeaseDueInYear3:EQ4AS CapitalLeaseDueInYear4:EQIFS CapitalLeaseDueInYear5:EQJ26
+    CapitalLeaseDueBeyond:EQ5BI CapitalLeaseInterestsChargesAndOtherAdjustments:EQ5A7
+    OperatingLeaseObligationMaturityScheduleTotal:EQH7Q OperatingLeaseDueInYear1:EQ253
+    OperatingLeaseDueInYear2:EQ7H7 OperatingLeaseDueInYear3:EQA37 OperatingLeaseDueInYear4:EQ15C
+    OperatingLeaseDueInYear5:EQ07R OperatingLeaseDueBeyond:EQ5WT
+    OperatingLeaseInterestsChargesAndOtherAdjustments:EQQ33
+    OtherContractualObligationsMaturityScheduleTotal:EQ71X OtherContractualObligationsDueInYear1:EQANN
+    OtherContractualObligationsDueInYear2:EQRM0 OtherContractualObligationsDueInYear3:EQ5FL
+    OtherContractualObligationsDueInYear4:EQOGY OtherContractualObligationsDueInYear5:EQ9KW
+    OtherContractualObligationsDueBeyond:EQ24Q
+    OtherContractualObligationsInterestChargesAndOtherAdjustments:EQVA9 TotalDebt:EQRIO NetDebt:EQV4N
+    WorkingCapital:EQZSD InvestedCapital:EQ4YW TangibleBookValue:EQDS8 CommonEquityBookValue:EQ1HC
+""".split())
+
+CASH_FLOW = tuple(tuple(pair.split(":")) for pair in """
+    CashFlowFromUsedInOperatingActivitiesDirect:EQ6JP NetCashFlowFromContinuingOperatingActivitiesDirect:EQ65B
+    CashReceiptsFromOperatingActivitiesDirect:EQ63J ReceiptsFromCustomersDirect:EQ9WG
+    ReceiptsFromTaxRefundsDirect:EQCU2 ReceiptsFromGovernmentGrantsDirect:EQYGP DividendsReceivedDirect:EQ5L5
+    InterestReceivedDirect:EQ7VX OtherCashReceiptsFromOperatingActivitiesDirect:EQWC0
+    CashPaymentsFromOperatingActivitiesDirect:EQZFQ PaymentsToSuppliersForGoodsAndServicesDirect:EQNVA
+    PaymentForCostOfRevenue:EQJ1E FeesAndCommissionsPaidDirect:EQKWT
+    PaymentsForExplorationAndEvaluationDirect:EQEI4 PaymentsForDevelopmentExpenditureDirect:EQABM
+    PaymentsForProductionDirect:EQ1J2 PaymentsForAdministrationDirect:EQOTE
+    PaymentForAdvertisingAndMarketingDirect:EQNCB PaymentForResearchAndDevelopmentDirect:EQOYT
+    PaymentForLeasedAssetsDirect:EQZ3O PaymentForOtherWorkingCapitalDirect:EQTYD PaymentsToEmployeesDirect:EQEF9
+    TaxesPaidDirect:EQSED InterestPaidDirect:EQI9N DividendsPaidCashFlowFromOperatingActivitiesDirect:EQKCK
+    CommonStockDividendPaidCashFlowFromOperatingActivitiesDirect:EQMC8
+    PreferredStockDividendPaidCashFlowFromOperatingActivitiesDirect:EQX1T
+    OtherCashPaymentsFromOperatingActivitiesDirect:EQ65Q
+    NetCashFlowFromDiscontinuedOperatingActivitiesDirect:EQ1TS CashFlowFromOperatingActivitiesIndirect:EQ9RO
+    NetCashFlowFromContinuingOperatingActivitiesIndirect:EQ7Q1 CashGeneratedFromOperatingActivities:EQ9KF
+    IncomeLossBeforeNonCashAdjustment:EQ42O ProfitLossBeforeTaxes:EQDA4 ProfitLossFromOperations:EQX6Q
+    TotalAdjustmentsForNonCashItems:EQTMP DepreciationAmortizationAndDepletionNonCashAdjustment:EQV3R
+    DepreciationAndAmortizationNonCashAdjustment:EQ41Y DepreciationNonCashAdjustment:EQFIR
+    AmortizationNonCashAdjustment:EQWSZ DepletionNonCashAdjustment:EQO3I
+    AmortizationOfSecuritiesNonCashAdjustment:EQ3KD PensionAndEmployeeBenefitExpenseNonCashAdjustment:EQH6X
+    ExcessTaxBenefitFromStockBasedCompensationNonCashAdjustment:EQ626
+    StockBasedCompensationNonCashAdjustment:EQ2LG TaxesNonCashAdjustment:EQL53
+    MinorityInterestNonCashAdjustment:EQZPJ InterestAndFinanceIncomeExpensesNonCashAdjustment:EQ3TZ
+    AllowanceForFundsUsedDuringConstructionNonCashAdjustment:EQYJQ OtherProvisionsNonCashAdjustment:EQJ65
+    NetInvestmentIncomeLossNonCashAdjustment:EQDIO DividendAndInterestIncomeNonCashAdjustment:EQKUL
+    GainLossOnFinancialInstrumentsNonCashAdjustment:EQODZ
+    UnrealizedGainLossOnFinancialInstrumentsNonCashAdjustment:EQRX6 GainLossOnDerivativesNonCashAdjustment:EQLFJ
+    GainLossOnInvestmentPropertiesNonCashAdjustment:EQLI3
+    UnrealizedGainLossOnInvestmentPropertiesNonCashAdjustment:EQJJZ
+    ShareOfProfitLossFromAssociatesJointVenturesAndOtherEquityInvestmentsNonCashAdjustment:EQNTP
+    NetForeignExchangeGainLossNonCashAdjustment:EQ7WB GainLossOnOtherInvestmentsNonCashAdjustment:EQV27
+    IrregularIncomeLossNonCashAdjustment:EQADA GainLossOnDisposalsNonCashAdjustment:EQXE6
+    GainLossOnDisposalSaleOfFixedAssetsNonCashAdjustment:EQLG5
+    GainLossOnDisposalSaleOfBusinessNonCashAdjustment:EQBIN
+    GainLossOnDisposalSaleOfOtherAssetsNonCashAdjustment:EQOOD
+    AccretionOfAssetRetirementObligationNonCashAdjustment:EQXQW
+    ImpairmentWriteOffWriteDownOfCapitalAssetsLossReversalNonCashAdjustment:EQZKF
+    ImpairmentWriteOffWriteDownOfOtherAssetsNonCashAdjustment:EQ1GE
+    GainLossOnExtinguishmentOfDebtNonCashAdjustment:EQCA9 ImpairmentOfGoodwillNonCashAdjustment:EQ8ZV
+    ReorganizationAndMergerAndAcquisitionNonCashAdjustment:EQOXQ OtherIrregularIncomeLossNonCashAdjustment:EQXUT
+    OtherOperatingGainLossNonCashAdjustment:EQ85P OtherNonCashItems:EQ1FM ChangesInOperatingCapital:EQXNQ
+    ChangeInInventories:EQTEL ChangeInTradeAndOtherReceivables:EQP24 ChangeInTradeAccountsReceivable:EQ4KP
+    ChangeInLoansReceivable:EQ40X ChangeInNotesReceivable:EQXUC ChangeInFinanceLeaseReceivable:EQCJB
+    ChangeInDividendsReceivable:EQ63D ChangeInTaxReceivables:EQI5E
+    ChangeInAccruedIncomeUnbilledRevenueCostInExcessOfBillings:EQEFQ ChangeInInterestReceivables:EQCQO
+    ChangeInOtherReceivables:EQEVP ChangeInPrepaymentsAndDeposits:EQIG8 ChangeInCashRestrictedOrPledged:EQ6XU
+    ChangeInOtherCurrentAssets:EQKA5 ChangeInPayablesAndAccruedExpenses:EQQKI
+    ChangeInTradeAndOtherPayables:EQ0EO ChangeInTradeAccountsPayable:EQX5S ChangeInTradeNotesPayable:EQJ55
+    ChangeInDividendsPayable:EQMDG ChangeInInterestPayables:EQRJ3 ChangeInTaxesPayable:EQP8J
+    ChangeInOtherPayables:EQCP4 ChangeInAccruedExpenses:EQZYV ChangeInProvisions:EQT0Z
+    ChangeInDeferredAssetsLiabilities:EQH2G ChangeInOtherCurrentLiabilities:EQQTU
+    ChangeInOtherOperatingCapital:EQZ4K DividendPaidCashFlowFromOperatingActivitiesIndirect:EQNE2
+    CommonStockDividendPaidCashFlowFromOperatingActivitiesIndirect:EQZJZ
+    PreferredStockDividendPaidCashFlowFromOperatingActivitiesIndirect:EQ2PQ
+    DividendReceivedCashFlowFromOperatingActivitiesIndirect:EQI1Q
+    InterestPaidCashFlowFromOperatingActivitiesIndirect:EQVGT
+    InterestPaidForHirePurchaseAndFinanceLeasesCashFlowFromOperatingActivitiesIndirect:EQM8K
+    InterestReceivedCashFlowFromOperatingActivitiesIndirect:EQXY2 TaxesRefundPaidIndirect:EQJVQ
+    DomesticTaxRefundPaidIndirect:EQFTS OverseasTaxRefundPaidIndirect:EQZN6 OtherOperatingCashFlow:EQK7B
+    PreferenceMinoritiesCashFlowFromOperatingActivitiesIndirect:EQNY0
+    InvestmentReceiptsCashFlowFromOperatingActivitiesIndirect:EQLH1
+    OtherFinancingCashFlowFromOperatingActivitiesIndirect:EQ1C3
+    NetCashFlowFromDiscontinuedOperatingActivities:EQGFM CashFlowFromInvestingActivities:EQ1HW
+    CashFlowFromContinuingInvestingActivities:EQBDY CapitalExpenditureReported:EQ77V
+    PaymentForLoanGrantedAndRepaymentsReceivedNet:EQRLW CashAdvancesAndLoansMadeToOtherParties:EQYQH
+    CashReceiptsFromRepaymentOfAdvancesAndLoansMadeToOtherParties:EQBND ExplorationAndMineDevelopmentCosts:EQGYB
+    PurchaseSaleAndDisposalOfPropertyPlantAndEquipmentNet:EQ1XC PurchaseOfPropertyPlantAndEquipment:EQW10
+    PurchaseOfMineralPropertiesRightsInterests:EQGHN SaleAndDisposalOfPropertyPlantAndEquipment:EQS42
+    SaleOfMineralPropertiesRightsInterests:EQRHM PurchaseSaleOfIntangiblesNet:EQMQF PurchaseOfIntangibles:EQF89
+    SaleOfIntangibles:EQLY9 PurchaseSaleOfBusinessNet:EQL9Z PurchaseAcquisitionOfBusiness:EQJ61
+    SaleOfBusiness:EQMCA PurchaseSaleOfEquityInvestments:EQ3WX PurchaseOfJointVentureAssociate:EQOF7
+    SaleOfJointVentureAssociate:EQ9GH PurchaseSaleOfInvestmentPropertiesNet:EQLFL
+    PurchaseOfInvestmentProperties:EQ001 SaleOfInvestmentProperties:EQ4JB PurchaseSaleOfInvestmentsNet:EQ8SR
+    PurchaseOfInvestments:EQEFP SaleOfInvestments:EQKDV PurchaseSaleOfOtherNonCurrentAssetsNet:EQT7R
+    PurchaseOfOtherNonCurrentAssets:EQOU5 SalesOfOtherNonCurrentAssets:EQ983
+    ChangeInRestrictedCashAndCashEquivalents:EQMZG DividendsReceivedPaidCashFlowFromInvestingActivities:EQDI6
+    InterestReceivedPaidCashFlowFromInvestingActivities:EQWNW OtherInvestingCashFlow:EQ4EP
+    NetCashFlowFromDiscontinuedInvestingActivities:EQGQN CashFlowFromFinancingActivities:EQZNP
+    CashFlowFromContinuingFinancingActivities:EQPNK IssuanceOfPaymentsForCommonStockNet:EQYUI
+    ProceedsFromIssuanceOfCommonStock:EQQC8 PaymentsForCommonStock:EQ8PF
+    IssuanceOfPaymentsForPreferredStockNet:EQGBN ProceedsFromIssuanceOfPreferredStock:EQ7MZ
+    PaymentsForPreferredStock:EQ7F8 IssuanceOfRepaymentsForDebtNet:EQW4I
+    IssuanceOfRepaymentsForShortTermDebtNet:EQHMN ProceedsFromIssuanceOfShortTermDebt:EQ40D
+    RepaymentsForShortTermDebt:EQDKW IssuanceOfRepaymentsForLongTermDebtNet:EQWF6
+    ProceedsFromIssuanceOfLongTermDebt:EQ5E9 RepaymentsForLongTermDebt:EQLPS
+    IssuanceOfRepaymentsForLeaseFinancing:EQF4A ProceedsFromLeaseFinancing:EQF0X
+    RepaymentsForLeaseFinancing:EQRSU IssuanceOfRepaymentsForPartnersEquityNet:EQ1YK
+    ProceedsFromIssuanceOfLimitedPartnerUnits:EQ3PU ProceedsFromIssuanceOfGeneralUnits:EQEYW
+    RepaymentForLimitedPartnerUnits:EQERS RepaymentForGeneralUnits:EQT8X
+    NetMovementInNonControllingMinorityInterest:EQS8P IssueAndFinancingCosts:EQY3K ShareIssuanceCosts:EQ8W5
+    DebtIssuanceCosts:EQ9BC CashDividendsAndInterestPaid:EQ91C CashDividendsPaid:EQQUA
+    CommonStockDividendsPaid:EQ3FF PreferredStockDividendsPaid:EQTGZ InterestPaidCFF:EQG9S
+    CashDividendsPaidToNonControllingMinorityInterests:EQ5MX
+    ExcessTaxBenefitFromShareBasedCompensationFinancingActivities:EQ9XD
+    ProceedsFromIssuanceExercisingOfStockOptionsWarrants:EQXD6 OtherFinancingCashFlow:EQCKL
+    NetCashFlowFromDiscontinuedFinancingActivities:EQ4UZ
+    CashFlowFromDiscontinuedOperationIncludedInNetChangeInCash:EQFJY
+    OtherCashAdjustmentsIncludedInChangeInCash:EQAVQ CashAndCashEquivalentsEndOfPeriod:EQU9Z ChangeInCash:EQHH0
+    EffectOfExchangeRateChanges:EQ3UP OtherChanges:EQREN IncreaseDecreaseInLiquidResources:EQS9H
+    IncreaseDecreaseInLoansLeaseFinancingAndOtherDebt:EQ2OY NewDebtAndLeaseFinancingAcquired:EQZ4T
+    CashAndCashEquivalentsBeginningOfPeriod:EQECK ChangeInCashAsReportedSupplemental:EQC3H
+    IncomeTaxPaidSupplemental:EQ2GM IncomeTaxRefundSupplemental:EQ988 InterestPaidSupplemental:EQ7TO
+    InterestReceivedSupplemental:EQ6WA TotalNetChangeInCash:EQ9PZ CashPaymentsSupplemental:EQ1TW
+    PaymentsToRelatedParties:EQHJA LoansToRelatedParties:EQQPM FinancingFacilitiesAvailableSupplemental:EQFCF
+    LoanFacilitiesAvailable:EQ34N LoanFacilitiesUsed:EQL7N CreditStandbyArrangementsAvailable:EQEL1
+    CreditStandbyArrangementsUsed:EQ9NO EstimatedCashOutflowsSupplemental:EQGMS ExplorationAndEvaluation:EQ1DO
+    Development:EQ0O7 CashReconciliationOfCash:EQV5A DepositsAtCallReconciliationOfCash:EQK6V
+    BankOverdraftReconciliationOfCash:EQVSU OtherReconciliationOfCash:EQYCA
+    TotalCashAtEndOfPeriodsReconciliationOfCash:EQYTL ReportedBasicFundsFromOperations:EQX4D
+    ReportedBasicAdjustedFundsFromOperations:EQKEU ReportedBasicFundsFromOperationsPerShare:EQMPF
+    ReportedBasicAdjustedFundsFromOperationsPerShare:EQSPU ReportedDilutedFundsFromOperations:EQ5T6
+    ReportedDilutedAdjustedFundsFromOperations:EQX6C ReportedDilutedFundsFromOperationsPerShare:EQESD
+    ReportedDilutedAdjustedFundsFromOperationsPerShare:EQR84 FreeCashFlowToFirm:EQ58O
+    CapitalExpenditureCalculated:EQUZ0 IssuanceOfCapitalStock:EQKYY RepurchaseOfCapitalStock:EQB2X
+    FreeCashFlowToCashFlowFromOperatingActivities:EQBM5
+""".split())
+
+BY_STATEMENT = {"income": INCOME, "balance_sheet": BALANCE_SHEET, "cash_flow": CASH_FLOW}
+# public period -> what the call puts behind an id
+PERIOD_SUFFIX = {"annual": "12M", "quarterly": "3M", "trailing": "TTM"}
